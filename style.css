@@ -1,0 +1,47 @@
+:root{--g:#1a7f5a;--r:#c0392b;--bg:#f4f6f8;--c:#fff;--t:#1f2933;--m:#6b7785;--b:#d8dee4}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.4 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:22px;margin-bottom:12px}
+.sub{color:var(--m);margin:-6px 0 12px}
+.hide{display:none!important}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:16px}
+.view.card{max-width:380px;margin:40px auto}
+label{display:block;font-weight:600;margin-top:10px}
+input{width:100%;padding:11px;border:1px solid var(--b);border-radius:8px;font-size:16px;margin-top:4px}
+input:focus{outline:2px solid var(--g);border-color:transparent}
+small{display:block;color:var(--r);min-height:18px;font-size:13px}
+button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:16px;font-weight:600;cursor:pointer}
+form>button{width:100%;margin-top:8px}
+.ghost{background:transparent;color:inherit;border:1px solid var(--b)}
+.danger{background:var(--r)}
+.msg{background:#fdecea;color:var(--r);padding:12px;border-radius:8px}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--g);color:#fff;padding:10px 16px}
+header nav{display:flex;gap:6px}
+header button{background:rgba(255,255,255,.15);padding:8px 12px;font-size:14px}
+header button.on{background:#fff;color:var(--g)}
+.row{display:flex;gap:8px;align-items:flex-start}
+.row>div{flex:1}
+.row.end{justify-content:flex-end;margin-top:16px}
+#fCust>button{width:auto;margin-top:4px}
+.search{margin:14px 0 8px}
+#list{list-style:none;padding:0}
+#list li{display:flex;align-items:center;gap:10px;background:var(--c);border:1px solid var(--b);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+#list .nm{flex:1}
+#list .nm b{display:block}
+#list .nm span{color:var(--m);font-size:14px}
+.bal{font-weight:700;color:var(--r)}
+.bal.zero{color:var(--g)}
+.del{background:transparent;color:var(--r);border:1px solid var(--r);padding:6px 10px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px}
+.stat span{color:var(--m);font-size:14px}
+.stat b{display:block;font-size:24px;margin-top:4px}
+.stat.warn b{color:var(--r)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{max-width:340px;width:100%}
+/* ledger (M-5, Weeks 9-10) */
+table{width:100%;border-collapse:collapse;background:var(--c);font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--b);text-align:left}
+td.cr{color:var(--r);font-weight:600}td.py{color:var(--g);font-weight:600}
+@media(max-width:480px){.row{flex-wrap:wrap}#fCust>div{flex:1 1 100%}#fCust button{width:100%}}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udhaar Manager Lite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="nav" class="hide">
+  <b id="shop">Udhaar Manager</b>
+  <nav>
+    <button data-go="dash">Dashboard</button>
+    <button data-go="cust">Customers</button>
+    <button id="out" class="ghost">Logout</button>
+  </nav>
+</header>
+
+<main>
+  <p id="secure" class="msg hide">Open this app over HTTPS or as a local file (needed for password security).</p>
+
+  <!-- M-1 Setup (FR-1) -->
+  <section id="setup" class="view card hide">
+    <h1>Create Account</h1>
+    <p class="sub">First time setup for your shop</p>
+    <form id="fSetup" novalidate>
+      <label>Username<input id="sU" autocomplete="off"></label><small id="eSU"></small>
+      <label>Password<input id="sP" type="password"></label><small id="eSP"></small>
+      <label>Shop name<input id="sS"></label><small id="eSS"></small>
+      <button>Create Account</button>
+    </form>
+  </section>
+
+  <!-- M-2 Login (FR-2 to FR-5) -->
+  <section id="login" class="view card hide">
+    <h1>Login</h1>
+    <p class="sub" id="lShop"></p>
+    <form id="fLogin" novalidate>
+      <label>Username<input id="lU" autocomplete="off"></label>
+      <label>Password<input id="lP" type="password"></label>
+      <small id="eL"></small>
+      <button>Login</button>
+    </form>
+  </section>
+
+  <!-- M-3 Dashboard (FR-22) -->
+  <section id="dash" class="view hide">
+    <h1>Dashboard</h1>
+    <div class="cards">
+      <div class="stat"><span>Customers</span><b id="dC">0</b></div>
+      <div class="stat"><span>Credit given</span><b id="dG">Rs. 0</b></div>
+      <div class="stat"><span>Received</span><b id="dR">Rs. 0</b></div>
+      <div class="stat warn"><span>Pending</span><b id="dP">Rs. 0</b></div>
+    </div>
+  </section>
+
+  <!-- M-4 Customers (FR-7 to FR-12) -->
+  <section id="cust" class="view hide">
+    <h1>Customers</h1>
+    <form id="fCust" class="card row" novalidate>
+      <div><input id="cN" placeholder="Name"><small id="eCN"></small></div>
+      <div><input id="cP" placeholder="Phone (03XXXXXXXXX)" inputmode="numeric"><small id="eCP"></small></div>
+      <button>Add</button>
+    </form>
+    <input id="q" class="search" placeholder="Search by name">
+    <ul id="list"></ul>
+    <p id="none" class="sub hide">No customer found</p>
+  </section>
+</main>
+
+<!-- M-6 Confirmation dialog (UI-5) -->
+<div id="modal" class="modal hide">
+  <div class="card">
+    <p id="mMsg"></p>
+    <div class="row end">
+      <button id="mNo" class="ghost">Cancel</button>
+      <button id="mOk" class="danger">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
