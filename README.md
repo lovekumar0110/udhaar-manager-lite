@@ -1,13 +1,8 @@
 # Udhaar Manager Lite
 
-**A digital credit ledger (udhaar khata) for small shopkeepers in Karachi.**
+A digital credit ledger (udhaar khata) for small shopkeepers in Karachi. It runs in the browser, needs no server, and keeps the data on the device.
 
-Small shops record goods given on credit in a paper register. Registers get lost, balances are calculated by hand, and reminding customers is awkward. Udhaar Manager Lite replaces the register with a simple web app that calculates balances automatically and sends payment reminders through WhatsApp.
-
-> Semester project · Software Engineering · BS Computer Science, Iqra University
-> Developer: **Love Kumar** (IU 72294) · Supervisor: **Dr. Rizwan Munir**
-
----
+**Live demo:** https://lovekumar0110.github.io/udhaar-manager-lite/
 
 ## Features
 
@@ -16,60 +11,54 @@ Small shops record goods given on credit in a paper register. Registers get lost
 | One-time account setup with salted SHA-256 password | FR-1, NFR-3 | ✅ Done (Week 7–8) |
 | Login, session (ends when browser closes), logout | FR-2 – FR-6 | ✅ Done (Week 7–8) |
 | Add, list, search and delete customers | FR-7 – FR-12 | ✅ Done (Week 7–8) |
-| Dashboard with shop totals | FR-22 | ✅ Basic version |
-| Credit and payment entries, running-balance rule | FR-13 – FR-18 | ⏳ Week 9–10 |
-| Customer ledger with running balance | FR-19 – FR-21 | ⏳ Week 9–10 |
-| WhatsApp payment reminder (wa.me link) | FR-23, FR-24 | ⏳ Week 11–12 |
+| Dashboard with shop totals | FR-22 | ✅ Done (Week 9–12) |
+| Credit and payment entries, running-balance rule | FR-13 – FR-16, FR-18 | ✅ Done (Week 9–10) |
+| Customer ledger with running balance | FR-19 – FR-21 | ✅ Done (Week 9–10) |
+| Delete entry with balance check | FR-17 | ✅ Done (Week 9–10) |
+| WhatsApp payment reminder (wa.me link) | FR-23, FR-24 | ✅ Done (Week 11–12) |
 
-## Screenshots (UI mock-ups)
+## Running balance rule
 
-| Setup and Login | Dashboard and Customers | Ledger and Dialog |
-|---|---|---|
-| ![Setup and Login](docs/images/mockup-setup-login.png) | ![Dashboard and Customers](docs/images/mockup-dashboard-customers.png) | ![Ledger and Dialog](docs/images/mockup-ledger-dialog.png) |
+A customer's balance can never go below zero on any date. Entries are sorted by date, then by the time they were added. A payment that would make the balance negative is rejected, and so is a delete that would cause this.
 
 ## How to run
 
 1. Download or clone this repository.
-2. Open `index.html` in Google Chrome, Microsoft Edge or Firefox.
-3. Create an account, log in, and add customers.
+2. Open `index.html` in Chrome, Edge or Firefox. Or use the live demo link above.
+3. Create an account on first use (username, password, shop name).
+4. Add customers, then open a customer to add credit and payment entries.
 
-No installation, server or internet connection is needed. All data stays in your browser (localStorage).
+No installation or internet connection is needed to run it locally.
 
-**Live demo:** https://lovekumar0110.github.io/udhaar-manager-lite/
+## Technology
 
-## Tech stack
-
-- HTML5, CSS3, plain JavaScript (no frameworks)
-- Browser localStorage and sessionStorage
-- Web Crypto API (salted SHA-256)
-- WhatsApp click-to-chat links (wa.me)
+- HTML, CSS and vanilla JavaScript (no frameworks)
+- `localStorage` for data and `sessionStorage` for the login session
+- Web Crypto API (SHA-256) for password hashing
+- WhatsApp `wa.me` links for reminders
+- Hosted on GitHub Pages
 
 ## Project structure
 
 ```
 udhaar-manager-lite/
-├── index.html        screens: setup, login, dashboard, customers, dialog
-├── style.css         layout and mobile design
-├── app.js            all logic, comments show requirement IDs (FR-x)
+├── index.html      # All screens (setup, login, dashboard, customers, ledger)
+├── style.css       # Mobile-first styles
+├── app.js          # Application logic
 ├── README.md
 ├── CHANGELOG.md
-└── docs/
-    ├── 01_Project_Proposal.docx
-    ├── 02_Requirement_Notes.docx
-    ├── 03_SRS_v1.1.docx
-    ├── 04_Software_Design_Document.docx
-    ├── forms/        requirement interview form
-    └── images/       UI mock-ups
+├── .gitignore
+└── docs/          # Proposal, requirements, SRS, design and testing documents
 ```
 
 ## Documentation
 
-| Document | Week | Description |
-|---|---|---|
-| [Project Proposal](docs/01_Project_Proposal.docx) | 1–2 | Problem, solution, scope, 16-week schedule |
-| [Requirement Notes](docs/02_Requirement_Notes.docx) | 1–2 | Interviews with two shopkeepers |
-| [SRS v1.1](docs/03_SRS_v1.1.docx) | 3–4 | 24 functional and 17 non-functional requirements, use cases, test cases |
-| [Software Design Document](docs/04_Software_Design_Document.docx) | 5–6 | Architecture, functions, data design, UI mock-ups |
+- `docs/01_Project_Proposal.docx`: project proposal and 16-week schedule
+- `docs/02_Requirement_Notes.docx`: notes from interviews with two shopkeepers
+- `docs/03_SRS_v1.1.docx`: Software Requirements Specification (FR, NFR, use cases, test cases)
+- `docs/04_Software_Design_Document.docx`: design, data model and UI mock-ups
+- `docs/05_Testing_Report.docx`: test results for TC-1 to TC-22
+- `docs/forms/Requirement_Interview_Form.docx`: interview form used for requirement gathering
 
 ## Project schedule
 
@@ -79,17 +68,27 @@ udhaar-manager-lite/
 | 3–4 | Software Requirements Specification | ✅ |
 | 5–6 | System design and UI mock-ups | ✅ |
 | 7–8 | Account, login and customer module | ✅ |
-| 9–10 | Entries, running balance and ledger | ⏳ |
-| 11–12 | Dashboard and WhatsApp reminder | ⏳ |
-| 13–14 | Testing (TC-1 to TC-22) and feedback | ⏳ |
-| 15–16 | Deployment, final report and viva | ⏳ |
+| 9–10 | Entries, running balance and ledger | ✅ |
+| 11–12 | Dashboard and WhatsApp reminder | ✅ |
+| 13–14 | Testing (TC-1 to TC-22) and feedback | ⏳ Testing done, feedback pending |
+| 15–16 | Deployment, final report and viva | ⏳ Deployed, report and viva pending |
 
-## Known limitations
+## Limitations
 
-- Data is stored only in one browser on one device; clearing browser data deletes it.
-- No password recovery (no server or email).
-- Two people using the shop must share one phone and one account.
+- Data is stored in the browser of the device used. It does not sync between devices.
+- Clearing browser data deletes all records. There is no backup or export yet.
+- Anyone using the same browser can open the app if the session is still active. Use a private device.
+- Password protection is for basic access only. It is not a full security system.
+- Entries cannot be edited yet. Only add and delete are supported.
+- WhatsApp reminders are opened manually, and the message is sent by the shopkeeper.
+- Tested in Chromium only (see testing report).
 
 ## Author
 
-**Love Kumar** · [github.com/lovekumar0110](https://github.com/lovekumar0110)
+**Love Kumar**
+BS Computer Science, Iqra University (Reg. 72294)
+Supervisor: Dr. Rizwan Munir
+
+## License
+
+This project is for academic use.
