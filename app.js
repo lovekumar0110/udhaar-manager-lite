@@ -131,7 +131,7 @@ $('tDate').value = today();
 $('fTx').onsubmit = e => {
   e.preventDefault();
   const ty = $('tType').value, am = Number($('tAmt').value), dt = $('tDate').value, nt = $('tNote').value.trim();
-  const a = err('eTA', !(am > 0 && am <= 1000000) ? 'Amount must be between 1 and 10,00,000' : '');
+  const a = err('eTA', !(Number.isInteger(am) && am > 0 && am <= 1000000) ? 'Amount must be a whole number from 1 to 10,00,000' : '');
   const b = err('eTD', !dt || dt > today() ? 'Date is required and cannot be in the future' : '');
   const c = err('eTN', nt.length > 60 ? 'Note max 60 characters' : '');
   if (!(a && b && c)) return;
@@ -147,7 +147,7 @@ async function delTx(id) {                                           // FR-17, B
   const rest = txns().filter(t => t.id !== id);
   if (!await ask('Delete this entry?')) return;
   if (!isValidLedger(rest.filter(t => t.customerId === cur)))
-    return err('lMsg', 'Cannot delete: a later payment would make the balance negative');
+    return err('lMsg', 'Cannot delete: balance would become negative');
   sv(K.t, rest); err('lMsg'); drawLedger();
 }
 
@@ -165,7 +165,7 @@ function drawLedger() {
   $('lBal').textContent = rs(b); $('lBal').classList.toggle('zero', b === 0);
   $('lWa').classList.toggle('hide', b <= 0);
   $('lWa').href = b > 0 ? waLink(c, b) : '#';
-  $('lRows').replaceChildren(...r.map(t => {
+  $('lRows').replaceChildren(...[...r].reverse().map(t => {   // newest first (FR-20)
     const tr = document.createElement('tr');
     const vals = [t.date, t.note || '-', t.type === 'CREDIT' ? rs(t.amount) : '', t.type === 'PAYMENT' ? rs(t.amount) : '', rs(t.run)];
     vals.forEach((v, i) => {
