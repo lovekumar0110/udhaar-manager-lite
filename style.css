@@ -44,4 +44,14 @@ header button.on{background:#fff;color:var(--g)}
 table{width:100%;border-collapse:collapse;background:var(--c);font-size:14px}
 th,td{padding:8px;border-bottom:1px solid var(--b);text-align:left}
 td.cr{color:var(--r);font-weight:600}td.py{color:var(--g);font-weight:600}
+select{width:100%;padding:11px;border:1px solid var(--b);border-radius:8px;font-size:16px;margin-top:4px;background:#fff}
+.back{margin-bottom:10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.head .right{text-align:right}
+.big{display:block;font-size:24px}
+.wa{display:inline-block;background:#25d366;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+.tw{overflow-x:auto;margin-top:12px;border-radius:8px}
+#list .nm{cursor:pointer}
 @media(max-width:480px){.row{flex-wrap:wrap}#fCust>div{flex:1 1 100%}#fCust button{width:100%}}
+.big{color:var(--r)}
+.big.zero{color:var(--g)}

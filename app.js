@@ -1,9 +1,12 @@
-// Udhaar Manager Lite - Week 7-8: account, login, customers (FR-1 to FR-12)
+// Udhaar Manager Lite - Weeks 9-12: ledger, entries, running balance, WhatsApp reminder (FR-1 to FR-24)
 const K = { u: 'um_user', c: 'um_customers', t: 'um_txns', s: 'um_session' };
 const $ = id => document.getElementById(id);
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));   // FR-18: save immediately
 const rs = n => 'Rs. ' + n.toLocaleString('en-PK');
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const shopName = () => ld(K.u, {}).shopName || '';
+let cur = null;                                                     // customer id open in ledger
 
 // ---------- security (NFR-3) ----------
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -11,22 +14,23 @@ const mkSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
 const hash = async (salt, pw) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + pw)));
 
 // ---------- navigation ----------
-const views = ['setup', 'login', 'dash', 'cust'];
+const views = ['setup', 'login', 'dash', 'cust', 'led'];
 function show(v) {
   views.forEach(x => $(x).classList.toggle('hide', x !== v));
-  const inApp = v === 'dash' || v === 'cust';
+  const inApp = v === 'dash' || v === 'cust' || v === 'led';
   $('nav').classList.toggle('hide', !inApp);
   document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
   if (v === 'dash') drawDash();
   if (v === 'cust') drawList();
+  if (v === 'led') drawLedger();
 }
-function route() {                                   // FR-4: no page without session
+function route() {                                                  // FR-4: no page without session
   if (!window.isSecureContext || !crypto.subtle) return $('secure').classList.remove('hide');
   const u = ld(K.u, null);
   if (!u) return show('setup');
   $('shop').textContent = u.shopName;
   $('lShop').textContent = u.shopName;
-  show(sessionStorage.getItem(K.s) === 'true' ? 'dash' : 'login');   // FR-5
+  show(sessionStorage.getItem(K.s) === 'true' ? 'dash' : 'login');  // FR-5
 }
 
 // ---------- confirmation dialog (UI-5) ----------
@@ -62,11 +66,20 @@ $('fLogin').onsubmit = async e => {
 };
 $('out').onclick = () => { sessionStorage.removeItem(K.s); route(); };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+$('back').onclick = () => show('cust');
 
-// ---------- balances (BR-1) ----------
+// ---------- transactions & balances (BR-1, BR-2) ----------
 const txns = () => ld(K.t, []);
-const bal = id => txns().filter(t => t.customerId === id)
-  .reduce((s, t) => s + (t.type === 'CREDIT' ? t.amount : -t.amount), 0);
+const custTx = id => txns().filter(t => t.customerId === id);
+// sort by date, then by time added; running balance after each entry
+function runBal(list) {
+  let r = 0;
+  return [...list].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+    .map(t => { r += t.type === 'CREDIT' ? t.amount : -t.amount; return { ...t, run: r }; });
+}
+// BR-2: running balance must never go below 0 on any date
+const isValidLedger = list => runBal(list).every(t => t.run >= 0);
+const bal = id => { const r = runBal(custTx(id)); return r.length ? r[r.length - 1].run : 0; };
 
 // ---------- FR-22 dashboard ----------
 function drawDash() {
@@ -87,27 +100,85 @@ $('fCust').onsubmit = e => {
   cs.push({ id: 'c' + Date.now(), name: n, phone: p, createdAt: Date.now() });
   sv(K.c, cs); $('fCust').reset(); drawList();
 };
-$('q').oninput = drawList;                                   // FR-11: search while typing
+$('q').oninput = drawList;                                           // FR-11: search while typing
 
-function drawList() {                                        // FR-10
+function drawList() {                                                // FR-10
   const q = $('q').value.trim().toLowerCase();
   const cs = ld(K.c, []).filter(c => c.name.toLowerCase().includes(q));
   $('list').replaceChildren(...cs.map(c => {
     const li = document.createElement('li'), b = bal(c.id);
     li.innerHTML = '<div class="nm"><b></b><span></span></div><span class="bal"></span><button class="del">Delete</button>';
-    li.querySelector('b').textContent = c.name;              // textContent: no HTML injection
+    li.querySelector('b').textContent = c.name;                      // textContent: no HTML injection
     li.querySelector('.nm span').textContent = c.phone;
+    li.querySelector('.nm').onclick = () => openLed(c.id);           // FR-13: open ledger
     const el = li.querySelector('.bal'); el.textContent = rs(b); el.classList.toggle('zero', b === 0);
     li.querySelector('.del').onclick = () => delCust(c);
     return li;
   }));
   $('none').classList.toggle('hide', cs.length > 0 || !q);
 }
-async function delCust(c) {                                  // FR-12, BR-4
+async function delCust(c) {                                          // FR-12, BR-4
   if (!await ask(`Delete ${c.name} and all entries?`)) return;
   sv(K.c, ld(K.c, []).filter(x => x.id !== c.id));
   sv(K.t, txns().filter(t => t.customerId !== c.id));
   drawList();
+}
+
+// ---------- M-5 ledger (FR-13 to FR-19, Weeks 9-10) ----------
+function openLed(id) { cur = id; show('led'); }
+$('tDate').value = today();
+
+$('fTx').onsubmit = e => {
+  e.preventDefault();
+  const ty = $('tType').value, am = Number($('tAmt').value), dt = $('tDate').value, nt = $('tNote').value.trim();
+  const a = err('eTA', !(am > 0 && am <= 1000000) ? 'Amount must be between 1 and 10,00,000' : '');
+  const b = err('eTD', !dt || dt > today() ? 'Date is required and cannot be in the future' : '');
+  const c = err('eTN', nt.length > 60 ? 'Note max 60 characters' : '');
+  if (!(a && b && c)) return;
+  const entry = { id: 't' + Date.now(), customerId: cur, type: ty, amount: am, date: dt, note: nt, createdAt: Date.now() };
+  if (!isValidLedger([...custTx(cur), entry]))                       // BR-2
+    return err('eTA', 'Payment is more than the balance on that date');
+  sv(K.t, [...txns(), entry]);
+  $('fTx').reset(); $('tType').value = ty; $('tDate').value = today();   // keep last type err('eTA'); err('eTD'); err('eTN'); err('lMsg');
+  drawLedger();
+};
+
+async function delTx(id) {                                           // FR-17, BR-3
+  const rest = txns().filter(t => t.id !== id);
+  if (!await ask('Delete this entry?')) return;
+  if (!isValidLedger(rest.filter(t => t.customerId === cur)))
+    return err('lMsg', 'Cannot delete: a later payment would make the balance negative');
+  sv(K.t, rest); err('lMsg'); drawLedger();
+}
+
+function waLink(c, b) {                                              // FR-24: WhatsApp reminder
+  const msg = `Assalam o Alaikum ${c.name}, ${shopName()} ki taraf se yaad dihani: aap ka udhaar ` +
+    `Rs. ${b.toLocaleString('en-PK')} baqi hai. Meherbani farma kar jald ada kar dein. Shukriya.`;
+  return `https://wa.me/92${c.phone.slice(1)}?text=${encodeURIComponent(msg)}`;
+}
+
+function drawLedger() {
+  const c = ld(K.c, []).find(x => x.id === cur);
+  if (!c) return show('cust');
+  const r = runBal(custTx(cur)), b = r.length ? r[r.length - 1].run : 0;
+  $('lName').textContent = c.name; $('lPhone').textContent = c.phone;
+  $('lBal').textContent = rs(b); $('lBal').classList.toggle('zero', b === 0);
+  $('lWa').classList.toggle('hide', b <= 0);
+  $('lWa').href = b > 0 ? waLink(c, b) : '#';
+  $('lRows').replaceChildren(...r.map(t => {
+    const tr = document.createElement('tr');
+    const vals = [t.date, t.note || '-', t.type === 'CREDIT' ? rs(t.amount) : '', t.type === 'PAYMENT' ? rs(t.amount) : '', rs(t.run)];
+    vals.forEach((v, i) => {
+      const td = document.createElement('td'); td.textContent = v;
+      if (i === 2) td.className = 'cr'; if (i === 3) td.className = 'py';
+      tr.appendChild(td);
+    });
+    const d = document.createElement('td'), db = document.createElement('button');
+    db.className = 'del'; db.textContent = 'Delete'; db.onclick = () => delTx(t.id);
+    d.appendChild(db); tr.appendChild(d);
+    return tr;
+  }));
+  $('lNone').classList.toggle('hide', r.length > 0);
 }
 
 route();

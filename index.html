@@ -66,6 +66,33 @@
     <ul id="list"></ul>
     <p id="none" class="sub hide">No customer found</p>
   </section>
+
+  <!-- M-5 Ledger (FR-13 to FR-19, Weeks 9-10) -->
+  <section id="led" class="view hide">
+    <button id="back" class="ghost back">&larr; Customers</button>
+    <div class="card head">
+      <div><h1 id="lName"></h1><p class="sub" id="lPhone"></p></div>
+      <div class="right"><span class="sub">Balance</span><b id="lBal" class="big">Rs. 0</b></div>
+    </div>
+    <p><a id="lWa" class="wa hide" target="_blank" rel="noopener">Send WhatsApp reminder</a></p>
+    <form id="fTx" class="card" novalidate>
+      <div class="row">
+        <div><select id="tType"><option value="CREDIT">Udhaar diya (Credit)</option><option value="PAYMENT">Payment mili (Payment)</option></select></div>
+        <div><input id="tAmt" placeholder="Amount" inputmode="numeric"><small id="eTA"></small></div>
+      </div>
+      <div class="row">
+        <div><input id="tDate" type="date"><small id="eTD"></small></div>
+        <div><input id="tNote" placeholder="Note (optional)"><small id="eTN"></small></div>
+      </div>
+      <button>Add Entry</button>
+    </form>
+    <small id="lMsg"></small>
+    <div class="tw"><table>
+      <thead><tr><th>Date</th><th>Note</th><th>Credit</th><th>Payment</th><th>Balance</th><th></th></tr></thead>
+      <tbody id="lRows"></tbody>
+    </table></div>
+    <p id="lNone" class="sub hide">No entries yet</p>
+  </section>
 </main>
 
 <!-- M-6 Confirmation dialog (UI-5) -->
