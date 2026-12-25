@@ -35,7 +35,7 @@ Small shops record goods given on credit in a paper register. Registers get lost
 
 No installation, server or internet connection is needed. All data stays in your browser (localStorage).
 
-**Live demo:** _GitHub Pages link will be added here._
+**Live demo:** https://lovekumar0110.github.io/udhaar-manager-lite/
 
 ## Tech stack
 
