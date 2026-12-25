@@ -80,6 +80,12 @@
         <div><select id="tType"><option value="CREDIT">Udhaar diya (Credit)</option><option value="PAYMENT">Payment mili (Payment)</option></select></div>
         <div><input id="tAmt" placeholder="Amount" inputmode="numeric"><small id="eTA"></small></div>
       </div>
+      <div id="items" class="items">
+        <div class="items-head"><b>Items (optional)</b><button type="button" id="addItem" class="ghost sm">+ Item</button></div>
+        <div id="itemRows"></div>
+        <small id="eIt"></small>
+        <p class="tot">Total: <b id="iTot">Rs. 0</b></p>
+      </div>
       <div class="row">
         <div><input id="tDate" type="date"><small id="eTD"></small></div>
         <div><input id="tNote" placeholder="Note (optional)"><small id="eTN"></small></div>

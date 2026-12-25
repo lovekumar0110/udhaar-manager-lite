@@ -125,8 +125,36 @@ async function delCust(c) {                                          // FR-12, B
 }
 
 // ---------- M-5 ledger (FR-13 to FR-19, Weeks 9-10) ----------
+// ---------- items in a credit entry: any shop, free-text names ----------
+function addItemRow() {
+  const d = document.createElement('div'); d.className = 'row item';
+  d.innerHTML = '<div><input class="iN" maxlength="30" placeholder="Item name (e.g. dodh)"></div>' +
+    '<div><input class="iP" inputmode="numeric" placeholder="Price"></div><button type="button" class="del">X</button>';
+  d.querySelector('.del').onclick = () => { d.remove(); updTotal(); };
+  d.querySelectorAll('input').forEach(i => i.oninput = updTotal);
+  $('itemRows').appendChild(d); updTotal();
+}
+function getItems() {
+  return [...$('itemRows').children].map(r => ({ name: r.querySelector('.iN').value.trim(), price: Number(r.querySelector('.iP').value) }));
+}
+function updTotal() {                                                // amount = sum of items when items exist
+  const its = getItems(), on = its.length > 0;
+  const t = its.reduce((s, i) => s + (Number.isInteger(i.price) && i.price > 0 ? i.price : 0), 0);
+  $('iTot').textContent = rs(t);
+  if (on) $('tAmt').value = t;
+  else if ($('tAmt').readOnly) $('tAmt').value = '';
+  $('tAmt').readOnly = on;
+}
+
 function openLed(id) { cur = id; show('led'); }
 $('tDate').value = today();
+$('addItem').onclick = addItemRow;
+$('tType').onchange = () => {
+  const cr = $('tType').value === 'CREDIT';
+  $('items').classList.toggle('hide', !cr);
+  if (!cr) $('itemRows').replaceChildren();
+  updTotal();
+};
 
 $('fTx').onsubmit = e => {
   e.preventDefault();
@@ -134,12 +162,15 @@ $('fTx').onsubmit = e => {
   const a = err('eTA', !(Number.isInteger(am) && am > 0 && am <= 1000000) ? 'Amount must be a whole number from 1 to 10,00,000' : '');
   const b = err('eTD', !dt || dt > today() ? 'Date is required and cannot be in the future' : '');
   const c = err('eTN', nt.length > 60 ? 'Note max 60 characters' : '');
-  if (!(a && b && c)) return;
-  const entry = { id: 't' + Date.now(), customerId: cur, type: ty, amount: am, date: dt, note: nt, createdAt: Date.now() };
+  const its = ty === 'CREDIT' ? getItems() : [];
+  const ei = err('eIt', its.some(i => !i.name || i.name.length > 30 || !(Number.isInteger(i.price) && i.price > 0))
+    ? 'Each item needs a name (max 30 characters) and a whole-number price' : '');
+  if (!(a && b && c && ei)) return;
+  const entry = { id: 't' + Date.now(), customerId: cur, type: ty, amount: am, date: dt, note: nt, createdAt: Date.now(), items: its.length ? its.map(i => ({ name: i.name, price: i.price })) : undefined };
   if (!isValidLedger([...custTx(cur), entry]))                       // BR-2
     return err('eTA', 'Payment is more than the balance on that date');
   sv(K.t, [...txns(), entry]);
-  $('fTx').reset(); $('tType').value = ty; $('tDate').value = today();   // keep last type err('eTA'); err('eTD'); err('eTN'); err('lMsg');
+  $('fTx').reset(); $('tType').value = ty; $('itemRows').replaceChildren(); updTotal(); err('eIt'); $('tDate').value = today();   // keep last type err('eTA'); err('eTD'); err('eTN'); err('lMsg');
   drawLedger();
 };
 
@@ -167,7 +198,8 @@ function drawLedger() {
   $('lWa').href = b > 0 ? waLink(c, b) : '#';
   $('lRows').replaceChildren(...[...r].reverse().map(t => {   // newest first (FR-20)
     const tr = document.createElement('tr');
-    const vals = [t.date, t.note || '-', t.type === 'CREDIT' ? rs(t.amount) : '', t.type === 'PAYMENT' ? rs(t.amount) : '', rs(t.run)];
+    const note = t.items ? t.items.map(i => i.name + ' ' + rs(i.price)).join(', ') + (t.note ? ' | ' + t.note : '') : (t.note || '-');
+    const vals = [t.date, note, t.type === 'CREDIT' ? rs(t.amount) : '', t.type === 'PAYMENT' ? rs(t.amount) : '', rs(t.run)];
     vals.forEach((v, i) => {
       const td = document.createElement('td'); td.textContent = v;
       if (i === 2) td.className = 'cr'; if (i === 3) td.className = 'py';

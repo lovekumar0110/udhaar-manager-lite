@@ -55,3 +55,11 @@ select{width:100%;padding:11px;border:1px solid var(--b);border-radius:8px;font-
 @media(max-width:480px){.row{flex-wrap:wrap}#fCust>div{flex:1 1 100%}#fCust button{width:100%}}
 .big{color:var(--r)}
 .big.zero{color:var(--g)}
+
+.items{background:#f7faf8;border:1px dashed var(--b);border-radius:8px;padding:10px;margin-bottom:10px}
+.items-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sm{padding:6px 10px;font-size:14px}
+.item{margin-top:6px}
+.item .del{align-self:center}
+.tot{text-align:right;margin-top:6px}
+#tAmt[readonly]{background:#eef2f5}
