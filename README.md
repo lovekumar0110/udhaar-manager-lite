@@ -62,6 +62,8 @@ udhaar-manager-lite/
 
 ## Project schedule
 
+## Project schedule
+
 | Weeks | Milestone | Status |
 |---|---|---|
 | 1–2 | Proposal and requirement gathering | ✅ |
@@ -70,8 +72,8 @@ udhaar-manager-lite/
 | 7–8 | Account, login and customer module | ✅ |
 | 9–10 | Entries, running balance and ledger | ✅ |
 | 11–12 | Dashboard and WhatsApp reminder | ✅ |
-| 13–14 | Testing (TC-1 to TC-22) and feedback | ⏳ Testing done, feedback pending |
-| 15–16 | Deployment, final report and viva | ⏳ Deployed, report and viva pending |
+| 13–14 | Testing (TC-1 to TC-22) and feedback | ✅ |
+| 15–16 | Deployment and final report | ✅ |
 
 ## Limitations
 
