@@ -57,11 +57,11 @@ udhaar-manager-lite/
 - `docs/02_Requirement_Notes.docx`: notes from interviews with two shopkeepers
 - `docs/03_SRS_v1.1.docx`: Software Requirements Specification (FR, NFR, use cases, test cases)
 - `docs/04_Software_Design_Document.docx`: design, data model and UI mock-ups
-- `docs/05_Testing_Report.docx`: test results for TC-1 to TC-22
-- `docs/forms/Requirement_Interview_Form.docx`: interview form used for requirement gathering
+- `docs/05_Testing_Report.docx`: test results for TC-1 to TC-22, item-wise feature tests and shopkeeper feedback
+- `docs/06_Final_Report.docx`: final project report (requirements, design, implementation, testing, feedback, limitations)
 
 ## Project schedule
-
+s
 ## Project schedule
 
 | Weeks | Milestone | Status |
