@@ -60,8 +60,8 @@ udhaar-manager-lite/
 - `docs/05_Testing_Report.docx`: test results for TC-1 to TC-22, item-wise feature tests and shopkeeper feedback
 - `docs/06_Final_Report.docx`: final project report (requirements, design, implementation, testing, feedback, limitations)
 
-## Project schedule
-s
+
+
 ## Project schedule
 
 | Weeks | Milestone | Status |
